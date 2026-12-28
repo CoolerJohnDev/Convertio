@@ -1,150 +1,438 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Convertio - Image Format Converter</title>
-
-  <!-- Google Material Icons -->
-  <link href="https://fonts.googleapis.com/icon?family=Material+Icons"
-      rel="stylesheet">
-  <!-- Roboto Mono font -->
-  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;700&display=swap" rel="stylesheet">
-
-  <style>
-    :root {
-      --bg-body: #121212;
-      --text-body: #e0e0e0;
-      --chips-bg: #252526;
-      --chips-hover: #333333;
-      --border: #555555;
-      --placeholder: #555555;
-      --icon: #aaaaaa;
-    }
-
-    body {
-      font-family: 'Roboto Mono', monospace;
-      margin: 0;
-      padding: 20px;
-      background: var(--bg-body);
-      color: var(--text-body);
-    }
-
-    .container {
-      max-width: 800px;
-      margin: auto;
-      background: #1e1e1e;
-      padding: 24px;
-      border-radius: 8px;
-    }
-
-    h1 {
-      text-align: center;
-      margin-bottom: 10px;
-      color: #fff;
-    }
-
-    p {
-      text-align: center;
-      margin-top: 0;
-      color: #b0b0b0;
-    }
-
-    .formats {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 10px;
-      margin: 20px 0;
-    }
-
-    .format-chip {
-      display: inline-flex;
-      align-items: center;
-      background: var(--chips-bg);
-      border: 1px solid #444;
-      border-radius: 20px;
-      padding: 6px 12px;
-      font-size: 0.95em;
-      cursor: pointer;
-      transition: background .2s;
-      color: #fff;
-    }
-
-    .format-chip:hover {
-      background: var(--chips-hover);
-    }
-
-    .material-icons {
-      margin-right: 6px;
-      font-size: 1.2em;
-      color: var(--icon);
-    }
-
-    /* Drop area */
-    .drop-area {
-      border: 2px dashed var(--border);
-      border-radius: 8px;
-      padding: 40px;
-      text-align: center;
-      margin-top: 20px;
-      background: transparent;
-      cursor: pointer;
-    }
-
-    .drop-area:hover {
-      border-color: #777777;
-    }
-
-    .drop-area .material-icons {
-      font-size: 48px;
-      color: var(--icon);
-    }
-
-    /* Hidden file input */
-    #fileInput {
-      display: none;
-    }
-  </style>
-</head>
-<body>
-  <div class="container">
-    <h1>Image Format Converter</h1>
-    <p>Convert images locally in your browser — no uploads required</p>
-
-    <div class="formats">
-      <!-- Supported image formats with Material Icons -->
-      <div class="format-chip"><span class="material-icons">picture_as_pdf</span>PNG</div>
-      <div class="format-chip"><span class="material-icons">photo</span>JPEG</div>
-      <div class="format-chip"><span class="material-icons">gif</span>GIF</div>
-      <div class="format-chip"><span class="material-icons">blur_on</span>BMP</div>
-      <div class="format-chip"><span class="material-icons">image</span>TIFF</div>
-      <div class="format-chip"><span class="material-icons">filter_hdr_weak</span>WebP</div>
-      <div class="format-chip"><span class="material-icons">vector</span>SVG</div>
-    </div>
-
-    <!-- Drop area that also opens the file picker -->
-    <div class="drop-area" id="dropArea" onclick="document.getElementById('fileInput').click();">
-      <span class="material-icons">cloud_upload</span>
-      <h3>Drop your image here</h3>
-      <p>Supported: PNG, JPEG, GIF, BMP, TIFF, WebP, SVG</p>
-    </div>
-
-    <!-- Hidden file input -->
-    <input type="file" id="fileInput" accept="image/*">
-
-    <script>
-      const fileInput = document.getElementById('fileInput');
-      // Optional: show selected file name(s) in the drop area
-      fileInput.addEventListener('change', function(e) {
-        const files = e.target.files;
-        if (files.length) {
-          // Simple demo: log to console; you can extend this to start conversion
-          console.log('Selected', files.length, 'file(s)');
-          // You could update UI here, e.g., display file names
-        }
-      });
-    </script>
-  </div>
-</body>
-</html>
+diff --git a/docs/index.html b/docs/index.html
+index 6dc6033..b03227b 100644
+--- a/docs/index.html
++++ b/docs/index.html
+@@ -4,52 +4,396 @@
+   <meta charset="UTF-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+   <title>Convertio - Image Format Converter</title>
++
+   <!-- Google Material Icons -->
+   <link href="https://fonts.googleapis.com/icon?family=Material+Icons"
+       rel="stylesheet">
++  <!-- Roboto Mono font -->
++  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;700&display=swap"
++        rel="stylesheet">
++
+   <style>
+-    body {font-family: Arial, sans-serif; margin: 0; padding: 20px; background:#f5f7fa; color:#333;}
+-    .container {max-width: 800px; margin: auto;}
+-    h1 {text-align: center; margin-bottom: 10px;}
+-    p {text-align: center; color:#666; margin-top:0;}
+-    .formats {display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 20px 0;}
+-    .format-chip {
+-      display: inline-flex;
+-      align-items: center;
+-      background:#fff;
+-      border: 1px solid #ddd;
+-      border-radius: 20px;
+-      padding: 6px 12px;
+-      font-size: 0.95em;
++    :root {
++      --bg-body: #121212;
++      --text-body: #e0e0e0;
++      --chips-bg: #252526;
++      --chips-hover: #333333;
++      --border: #555555;
++      --placeholder: #555555;
++      --icon: #aaaaaa;
++      --accent: #bb86fc;
++    }
++
++    body {
++      font-family: 'Roboto Mono', monospace;
++      margin: 0;
++      padding: 20px;
++      background: var(--bg-body);
++      color: var(--text-body);
++    }
++
++    .container {
++      max-width: 900px;
++      margin: auto;
++      display: grid;
++      grid-template-areas:
++        "header header"
++        "left right";
++      gap: 20px;
++    }
++
++    header {
++      grid-area: header;
++      display: flex;
++      flex-direction: column;
++      align-items: flex-start;
++    }
++
++    h1 {
++      margin: 0 0 4px;
++      color: #fff;
++      font-size: 1.8rem;
++    }
++
++    p {
++      margin: 0;
++      color: #b0b0b0;
++      font-size: 0.95rem;
++    }
++
++    /* Left column: file preview */
++    .left-col {
++      grid-area: left;
++      background: #1e1e1e;
++      padding: 20px;
++      border-radius: 8px;
++      margin-bottom: 20px;
++    }
++
++    .drop-area {
++      border: 2px dashed var(--border);
++      border-radius: 8px;
++      padding: 30px;
++      text-align: center;
++      margin-bottom: 20px;
++      cursor: pointer;
++      background: #252526;
++    }
++
++    .drop-area:hover {
++      border-color: var(--accent);
++    }
++
++    .drop-area .material-icons {
++      font-size: 48px;
++      color: var(--icon);
++      margin-bottom: 10px;
++    }
++
++    .drop-area p {
++      color: #777;
++      margin: 8px 0 0;
++    }
++
++    #fileInput { display: none; }
++
++    .preview-img {
++      max-width: 100%;
++      max-height: 300px;
++      border-radius: 4px;
++      background: #000;
++      object-fit: contain;
++      display: block;
++      margin: 10px auto 0;
++    }
++
++    /* Right column: controls */
++    .right-col {
++      grid-area: right;
++      background: #1e1e1e;
++      padding: 20px;
++      border-radius: 8px;
++    }
++
++    .format-select {
++      width: 100%;
++      padding: 8px 12px;
++      margin-bottom: 12px;
++      background: #252526;
++      border: 1px solid #444;
++      border-radius: 4px;
++      color: #fff;
++      font-family: 'Roboto Mono', monospace;
++      font-size: 0.95rem;
++      appearance: none;
++      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='5' viewBox='0 0 4 5'%3E%3Cpath fill='%23aaa' d='M0 0l4 5L0 5z'/%3E%3C/svg");
++      background-repeat: no-repeat;
++      background-position: right 8px center;
++    }
++
++    .convert-btn {
++      width: 100%;
++      padding: 10px;
++      background: var(--accent);
++      color: #121212;
++      border: none;
++      border-radius: 4px;
++      font-family: 'Roboto Mono', monospace;
++      font-size: 1rem;
++      cursor: pointer;
++      margin-bottom: 16px;
++    }
++
++    .convert-btn:disabled {
++      background: #555;
++      cursor: not-allowed;
++    }
++
++    /* Progress bar */
++    .progress-wrap {
++      width: 100%;
++      height: 8px;
++      background: #333;
++      border-radius: 4px;
++      overflow: hidden;
++      margin-bottom: 12px;
++    }
++
++    .progress-bar {
++      height: 100%;
++      width: 0%;
++      background: var(--accent);
++      transition: width 0.1s linear;
++    }
++
++    .progress-info {
++      display: flex;
++      justify-content: space-between;
++      margin-bottom: 8px;
++      font-size: 0.85rem;
++      color:#aaa;
++    }
++
++    .status {
++      font-size: 0.9rem;
++      color:#fff;
++    }
++
++    /* Result area */
++    .result {
++      margin-top: 20px;
++      text-align: center;
++    }
++
++    .result-img {
++      max-width: 100%;
++      max-height: 300px;
++      border-radius: 4px;
++      background: #000;
++      object-fit: cover;
++      margin: 10px auto 0;
++    }
++
++    .info-list {
++      margin: 10px 0 0;
++      text-align: left;
++      color:#aaa;
++      font-size: 0.85rem;
++    }
++
++    .info-list li {
++      margin: 4px 0;
++    }
++
++    .download-btn {
++      margin-top: 12px;
++      padding: 8px 16px;
++      background: #fff;
++      color: #121212;
++      border: none;
++      border-radius: 4px;
++      font-family: 'Roboto Mono', monospace;
+       cursor: pointer;
+-      transition: background .2s;
+     }
+-    .format-chip:hover {background:#e2e6ea;}
+-    .material-icons {margin-right: 6px; font-size: 1.2em;}
++
++    .download-btn:hover {
++      background: #e0e0e0;
++    }
+   </style>
+ </head>
+ <body>
+   <div class="container">
+-    <h1>Image Format Converter</h1>
+-    <p>Convert images locally in your browser — no uploads required</p>
+-
+-    <div class="formats">
+-      <!-- Supported image formats with Material Icons -->
+-      <div class="format-chip"><span class="material-icons">picture_as_pdf</span>PNG</div>
+-      <div class="format-chip"><span class="material-icons">photo</span>JPEG</div>
+-      <div class="format-chip"><span class="material-icons">gif</span>GIF</div>
+-      <div class="format-chip"><span class="material-icons">blurcapped</span>BMP</div>
+-      <div class="format-chip"><span class="material-icons">image</span>TIFF</div>
+-      <div class="format-chip"><span class="material-icons">filter_hdr_weak</span>WebP</div>
+-      <div class="format-chip"><span class="material-icons">vector</span>SVG</div>
+-    </div>.
+-
+-    <!-- Placeholder for drop area or file input -->
+-    <div style="border:2px dashed #aaa; border-radius:8px; padding:40px; text-align:center; margin-top:20px;">
+-      <span class="material-icons" style="font-size:48px; color:#aaa;">cloud_upload</span>
+-      <h3>Drop your image here</h3>
+-      <p>Supported: PNG, JPEG, GIF, BMP, TIFF, WebP, SVG</p>
++    <!-- Header -->
++    <header>
++      <h1>Image Format Converter</h1>
++      <p>Convert images locally in your browser — no uploads required</p>
++    </header>
++
++    <!-- Left: file drop + preview -->
++    <div class="left-col">
++      <div class="drop-area" id="dropArea" onclick="document.getElementById('fileInput').click();">
++        <span class="material-icons">cloud_upload</span>
++        <h3>Drop your image here</h3>
++        <p>Supported: PNG, JPEG, GIF, BMP, TIFF, WebP, SVG</p>
++      </div>
++      <input type="file" id="fileInput" accept="image/*">
++      <img class="preview-img" id="preview" src="#" alt="Preview" style="display:none;">
++    </div>
++
++    <!-- Right: controls + progress -->
++    <div class="right-col">
++      <label style="display:block; margin-bottom:4px; font-size:0.9rem;">Convert to:</label>
++      <select class="format-select" id="formatSelect">
++        <option value="image/png">PNG</option>
++        <option value="image/jpeg">JPEG (quality 0.92)</option>
++        <option value="image/webp">WebP</option>
++        <option value="image/svg+xml">SVG (vector)</option>
++      </select>
++
++      <button class="convert-btn" id="convertBtn" disabled>Convert</button>
++
++      <!-- Progress bar -->
++      <div class="progress-wrap">
++        <div class="progress-bar" id="progressBar"></div>
++      </div>
++      <div class="progress-info">
++        <span id="percent">0%</span>
++        <span id="status">Idle</span>
++      </div>
++      <div class="status" id="statusText">Ready</div>
++
++      <!-- Result area (initially hidden) -->
++      <div class="result" id="result" style="display:none;">
++        <div class="info-list" id="infoList">
++          <li>Pixel dimensions: <span id="pixels">–</span></li>
++          <li>Estimated size: <span id="size">–</span></li>
++          <li>Format: <span id="format">–</span></li>
++        </div>
++        <img class="result-img" id="resultImg" alt="Converted image">
++        <button class="download-btn" id="downloadBtn">Download</button>
++      </div>
+     </div>
+   </div>
++
++  <script>
++    const fileInput = document.getElementById('fileInput');
++    const dropArea = document.getElementById('dropArea');
++    const preview = document.getElementById('preview');
++    const convertBtn = document.getElementById('convertBtn');
++    const formatSelect = document.getElementById('formatSelect');
++    const progressBar = document.getElementById('progressBar');
++    const percentSpan = document.getElementById('percent');
++    const statusSpan = document.getElementById('status');
++    const statusText = document.getElementById('statusText');
++    const resultDiv = document.getElementById('result');
++    const resultImg = document.getElementById('resultImg');
++    const infoList = document.getElementById('infoList');
++    const downloadBtn = document.getElementById('downloadBtn');
++
++    let originalImage = null; // File object
++
++    // Handle file selection
++    fileInput.addEventListener('change', async e => {
++      const files = e.target.files;
++      if (!files.length) return;
++      originalImage = files[0];
++      // Show preview
++      const url = URL.createObjectURL(originalImage);
++      preview.src = url;
++      preview.style.display = 'block';
++      dropArea.querySelector('h3').textContent = 'File selected';
++      convertBtn.disabled = false;
++    });
++
++    // Convert button
++    convertBtn.addEventListener('click', async () => {
++      const targetMime = formatSelect.value;
++      if (!originalImage) return;
++
++      // Show progress UI
++      convertBtn.disabled = true;
++      progressBar.style.width = '0%';
++      percentSpan.textContent = '0%';
++      statusSpan.textContent = 'Working';
++      statusText.textContent = 'Converting…';
++      resultDiv.style.display = 'none';
++
++      // Simulate progress then actually convert using canvas
++      const maxSteps = 10;
++      let step = 0;
++      const interval = setInterval(() => {
++        step++;
++        const percent = (step / maxSteps) * 100;
++        progressBar.style.width = `${percent}%`;
++        percentSpan.textContent = `${Math.round(percent)}%`;
++        if (step >= maxSteps) {
++          clearInterval(interval);
++          doConvert(targetMime);
++        }
++      }, 300); // 300ms per step = 3s total sim
++
++      async function doConvert(mime) {
++        const img = new Image();
++        const url = URL.createObjectURL(originalImage);
++        img.onload = async () => {
++          const canvas = document.createElement('canvas');
++          canvas.width = img.width;
++          canvas.height = img.height;
++          const ctx = canvas.getContext('2d');
++          ctx.drawImage(img, 0, 0);
++          // For JPEG need quality, we pass 0.92
++          const quality = mime === 'image/jpeg' ? 0.92 : undefined;
++          const dataUrl = canvas.toDataURL(mime, quality);
++          // Update UI
++          progressBar.style.width = '100%';
++          percentSpan.textContent = '100%';
++          statusSpan.textContent = 'Done';
++          statusText.textContent = 'Conversion complete';
++          // Show result
++          resultImg.src = dataUrl;
++          resultImg.style.display = 'block';
++          resultDiv.style.display = 'block';
++
++          // Info
++          const width = img.width;
++          const height = img.height;
++          const estSize = (dataUrl.length - 'data:image/png;base64,'.length) * 3 / 4; // rough
++          const formatName = mime.split('/')[1].toUpperCase() || mime;
++          infoList.innerHTML = `
++            <li>Pixel dimensions: <span id="pixels">${width} × ${height}</span></li>
++            <li>Estimated size: <span id="size">${Math.round(estSize)} KB</span></li>
++            <li>Format: <span id="format">${formatName}</span></li>
++          `;
++
++          // Download / Share
++          downloadBtn.onclick = async () => {
++            const blob = await (await fetch(dataUrl)).blob();
++            const a = document.createElement('a');
++            a.href = URL.createObjectURL(blob);
++            a.download = `converted.${formatName.toLowerCase()}`;
++            document.body.append(a);
++            a.click();
++            document.body.removeChild(a);
++            // Attempt native share if supported
++            if (navigator.share) {
++              try {
++                await navigator.share({
++                  files: [blob],
++                  title: 'Converted image',
++                  text: `Here is your converted image in ${formatName}`
++                });
++              } catch (e) {
++                // fallback already done via download link
++              }
++            }
++          };
++        };
++        img.onerror = () => {
++          statusText.textContent = 'Error loading image';
++        };
++        img.src = url;
++      }
++    });
++  </script>
+ </body>
+-</html>
++</html>
+\ No newline at end of file
