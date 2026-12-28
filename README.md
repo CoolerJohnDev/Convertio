@@ -3,4 +3,4 @@ Have you ever wanted to convert a file to another format without wanting to uplo
 # It is Open-Sourced
 If you have any doubts that we are lying or your files is sent to a server without you knowing, you can check the source files directly here. If you happened to not understand HTML or JavaScript by heart, you can send this repository to a LLM for better simplified results.
 # Is It Really Local?
-if you don’t believe that our services is really local, you can do a simple experiment yourself! What you need to do is **Load the page, turn off your internet connection (WiFi, Ethernet, Mobile Data) and attempt to convert a file. if it succeed that means it converted in your browser! 
+if you don’t believe that our services is really local, you can do a simple experiment yourself! What you need to do is **Load the page, turn off your internet connection (WiFi, Ethernet, Mobile Data) and attempt to convert a file. if it succeed that means it converted in your browser!**
