@@ -4,28 +4,107 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Convertio - Image Format Converter</title>
+
   <!-- Google Material Icons -->
   <link href="https://fonts.googleapis.com/icon?family=Material+Icons"
       rel="stylesheet">
+  <!-- Roboto Mono font -->
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;700&display=swap" rel="stylesheet">
+
   <style>
-    body {font-family: Arial, sans-serif; margin: 0; padding: 20px; background:#f5f7fa; color:#333;}
-    .container {max-width: 800px; margin: auto;}
-    h1 {text-align: center; margin-bottom: 10px;}
-    p {text-align: center; color:#666; margin-top:0;}
-    .formats {display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 20px 0;}
+    :root {
+      --bg-body: #121212;
+      --text-body: #e0e0e0;
+      --chips-bg: #252526;
+      --chips-hover: #333333;
+      --border: #555555;
+      --placeholder: #555555;
+      --icon: #aaaaaa;
+    }
+
+    body {
+      font-family: 'Roboto Mono', monospace;
+      margin: 0;
+      padding: 20px;
+      background: var(--bg-body);
+      color: var(--text-body);
+    }
+
+    .container {
+      max-width: 800px;
+      margin: auto;
+      background: #1e1e1e;
+      padding: 24px;
+      border-radius: 8px;
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 10px;
+      color: #fff;
+    }
+
+    p {
+      text-align: center;
+      margin-top: 0;
+      color: #b0b0b0;
+    }
+
+    .formats {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin: 20px 0;
+    }
+
     .format-chip {
       display: inline-flex;
       align-items: center;
-      background:#fff;
-      border: 1px solid #ddd;
+      background: var(--chips-bg);
+      border: 1px solid #444;
       border-radius: 20px;
       padding: 6px 12px;
       font-size: 0.95em;
       cursor: pointer;
       transition: background .2s;
+      color: #fff;
     }
-    .format-chip:hover {background:#e2e6ea;}
-    .material-icons {margin-right: 6px; font-size: 1.2em;}
+
+    .format-chip:hover {
+      background: var(--chips-hover);
+    }
+
+    .material-icons {
+      margin-right: 6px;
+      font-size: 1.2em;
+      color: var(--icon);
+    }
+
+    /* Drop area */
+    .drop-area {
+      border: 2px dashed var(--border);
+      border-radius: 8px;
+      padding: 40px;
+      text-align: center;
+      margin-top: 20px;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .drop-area:hover {
+      border-color: #777777;
+    }
+
+    .drop-area .material-icons {
+      font-size: 48px;
+      color: var(--icon);
+    }
+
+    /* Hidden file input */
+    #fileInput {
+      display: none;
+    }
   </style>
 </head>
 <body>
@@ -38,18 +117,34 @@
       <div class="format-chip"><span class="material-icons">picture_as_pdf</span>PNG</div>
       <div class="format-chip"><span class="material-icons">photo</span>JPEG</div>
       <div class="format-chip"><span class="material-icons">gif</span>GIF</div>
-      <div class="format-chip"><span class="material-icons">blurcapped</span>BMP</div>
+      <div class="format-chip"><span class="material-icons">blur_on</span>BMP</div>
       <div class="format-chip"><span class="material-icons">image</span>TIFF</div>
       <div class="format-chip"><span class="material-icons">filter_hdr_weak</span>WebP</div>
       <div class="format-chip"><span class="material-icons">vector</span>SVG</div>
-    </div>.
+    </div>
 
-    <!-- Placeholder for drop area or file input -->
-    <div style="border:2px dashed #aaa; border-radius:8px; padding:40px; text-align:center; margin-top:20px;">
-      <span class="material-icons" style="font-size:48px; color:#aaa;">cloud_upload</span>
+    <!-- Drop area that also opens the file picker -->
+    <div class="drop-area" id="dropArea" onclick="document.getElementById('fileInput').click();">
+      <span class="material-icons">cloud_upload</span>
       <h3>Drop your image here</h3>
       <p>Supported: PNG, JPEG, GIF, BMP, TIFF, WebP, SVG</p>
     </div>
+
+    <!-- Hidden file input -->
+    <input type="file" id="fileInput" accept="image/*">
+
+    <script>
+      const fileInput = document.getElementById('fileInput');
+      // Optional: show selected file name(s) in the drop area
+      fileInput.addEventListener('change', function(e) {
+        const files = e.target.files;
+        if (files.length) {
+          // Simple demo: log to console; you can extend this to start conversion
+          console.log('Selected', files.length, 'file(s)');
+          // You could update UI here, e.g., display file names
+        }
+      });
+    </script>
   </div>
 </body>
 </html>
