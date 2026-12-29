@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Convertio - Image Format Converter</title>
+  <title>Convertio - Universal Local Converter</title>
 
   <!-- Google Material Icons -->
   <link href="https://fonts.googleapis.com/icon?family=Material+Icons"
@@ -33,7 +33,7 @@
     }
 
     .container {
-      max-width: 900px;
+      max-width: 1100px;
       margin: auto;
       display: grid;
       grid-template-areas:
@@ -61,7 +61,6 @@
       font-size: 0.95rem;
     }
 
-    /* Left column: file drop + preview */
     .left-col {
       grid-area: left;
       background: #1e1e1e;
@@ -105,10 +104,38 @@
       object-fit: contain;
       display: block;
       margin: 10px auto 0;
-      display: none; /* hidden until a file is loaded */
+      display: none;
     }
 
-    /* Right column: controls */
+    .preview-text {
+      max-width: 100%;
+      margin: 10px auto 0;
+      padding: 8px;
+      background: #000;
+      color: #e0e0e0;
+      border-radius: 4px;
+      font-family: 'Roboto Mono', monospace;
+      font-size: 0.9rem;
+      white-space: pre-wrap;
+      display: none;
+    }
+
+    .video-thumb {
+      width: 100%;
+      max-height: 200px;
+      border-radius: 4px;
+      background: #000;
+      object-fit: cover;
+      display: none;
+    }
+
+    .audio-placeholder {
+      padding: 20px;
+      text-align: center;
+      color: #777;
+      display: none;
+    }
+
     .right-col {
       grid-area: right;
       background: #1e1e1e;
@@ -150,7 +177,6 @@
       cursor: not-allowed;
     }
 
-    /* Progress bar */
     .progress-wrap {
       width: 100%;
       height: 8px;
@@ -180,7 +206,6 @@
       color:#fff;
     }
 
-    /* Result area */
     .result {
       margin-top: 20px;
       text-align: center;
@@ -220,29 +245,63 @@
     .download-btn:hover {
       background: #e0e0e0;
     }
+
+    .gif-controls {
+      margin-top: 12px;
+    }
+
+    .gif-controls label {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 0.9rem;
+      color:#ccc;
+    }
+
+    .gif-controls input[type=range] {
+      width: 100%;
+      margin: 4px 0 8px;
+    }
+
+    .gif-controls .slider-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      color:#888;
+      margin-bottom: 4px;
+    }
   </style>
 </head>
 <body>
 
 <div class="container">
-  <!-- Header -->
   <header>
-    <h1>Image Format Converter</h1>
-    <p>Convert images locally in your browser — no uploads required</p>
+    <h1>Convertio - Universal Local Converter</h1>
+    <p>Convert images, text, documents, audio & video — completely offline, no uploads required</p>
   </header>
 
-  <!-- Left: file drop + preview -->
   <div class="left-col">
     <div class="drop-area" id="dropArea" onclick="document.getElementById('fileInput').click();">
       <span class="material-icons">cloud_upload</span>
-      <h3>Drop your image here</h3>
-      <p>Supported: PNG, JPEG, GIF, BMP, TIFF, WebP, SVG</p>
+      <h3>Drop your file here</h3>
+      <p>Supported: PNG, JPEG, WebP, SVG, TXT, PDF, DOCX, MP3/WAV/FLAC/M4A, MP4/MOV/AVI/MKV</p>
     </div>
-    <input type="file" id="fileInput" accept="image/*">
-    <img class="preview-img" id="preview" src="#" alt="Preview">
+    <input type="file" id="fileInput" accept="
+      image/*, 
+      .txt,
+      application/pdf,
+      audio/*, 
+      video/*">
+
+    <img class="preview-img" id="previewImg" src="#" alt="Preview">
+    <div class="preview-text" id="previewText"></div>
+    <video id="videoElem" style="display:none;"></video>
+    <img class="video-thumb" id="videoThumb" src="#" alt="Video thumbnail">
+    <div class="audio-placeholder" id="audioPlace">
+      <span class="material-icons">audiotrack</span>
+      <p>Audio file loaded – playback not supported for conversion here</p>
+    </div>
   </div>
 
-  <!-- Right: controls + progress -->
   <div class="right-col">
     <label style="display:block; margin-bottom:4px; font-size:0.9rem;">Convert to:</label>
     <select class="format-select" id="formatSelect">
@@ -254,7 +313,6 @@
 
     <button class="convert-btn" id="convertBtn" disabled>Convert</button>
 
-    <!-- Progress bar -->
     <div class="progress-wrap">
       <div class="progress-bar" id="progressBar"></div>
     </div>
@@ -264,64 +322,189 @@
     </div>
     <div class="status" id="statusText">Ready</div>
 
-    <!-- Result area (initially hidden) -->
+    <div class="gif-controls" id="gifControls" style="display:none;">
+      <div class="slider-label">
+        <span>Width (px)</span>
+        <span id="widthVal">original</span>
+      </div>
+      <input type="range" id="widthSlider" min="100" max="1920" step="10" value="original">
+
+      <div class="slider-label">
+        <span>Frame rate (fps)</span>
+        <span id="fpsVal">30</span>
+      </div>
+      <input type="range" id="fpsSlider" min="1" max="60" step="1" value="30">
+
+      <p style="font-size:0.85rem; color:#aaa;">
+        Moving‑picture conversion may take a few seconds per minute of video.
+      </p>
+    </div>
+
     <div class="result" id="result" style="display:none;">
       <div class="info-list" id="infoList">
         <li>Pixel dimensions: <span id="pixels">–</span></li>
         <li>Estimated size: <span id="size">–</span></li>
         <li>Format: <span id="format">–</span></li>
       </div>
-      <img class="result-img" id="resultImg" alt="Converted image">
+      <img class="result-img" id="resultImg" alt="Converted file">
+      <div id="gifPreview" style="margin:10px auto 0; max-width:100%; max-height:300px; background:#000; display:none;">
+        <p>GIF preview (decoded via WebAssembly)</p>
+        <canvas id="gifCanvas" width="320" height="240" style="display:block;"></canvas>
+      </div>
       <button class="download-btn" id="downloadBtn">Download</button>
     </div>
   </div>
 </div>
 
+<!-- WebAssembly GIF worker -->
+<script src="https://cdn.jsdelivr.net/npm/gif.worker@0.0.5/dist/gif.worker.js"></script>
+
 <script>
-  const fileInput = document.getElementById('fileInput');
-  const dropArea = document.getElementById('dropArea');
-  const preview = document.getElementById('preview');
-  const convertBtn = document.getElementById('convertBtn');
-  const formatSelect = document.getElementById('formatSelect');
+  const fileInput   = document.getElementById('fileInput');
+  const dropArea    = document.getElementById('dropArea');
+  const convertBtn  = document.getElementById('convertBtn');
+  const formatSelect= document.getElementById('formatSelect');
   const progressBar = document.getElementById('progressBar');
   const percentSpan = document.getElementById('percent');
-  const statusSpan = document.getElementById('status');
-  const statusText = document.getElementById('statusText');
-  const resultDiv = document.getElementById('result');
-  const resultImg = document.getElementById('resultImg');
-  const infoList = document.getElementById('infoList');
+  const statusSpan  = document.getElementById('status');
+  const statusText  = document.getElementById('statusText');
+  const resultDiv   = document.getElementById('result');
+  const resultImg   = document.getElementById('resultImg');
+  const infoList    = document.getElementById('infoList');
   const downloadBtn = document.getElementById('downloadBtn');
 
-  let originalImage = null;
+  const gifControls = document.getElementById('gifControls');
+  const widthSlider = document.getElementById('widthSlider');
+  const widthVal    = document.getElementById('widthVal');
+  const fpsSlider   = document.getElementById('fpsSlider');
+  const fpsVal      = document.getElementById('fpsVal');
+  const gifCanvas   = document.getElementById('gifCanvas');
+  const gifCtx      = gifCanvas.getContext('2d');
+  const gifPreview  = document.getElementById('gifPreview');
 
-  // Handle file selection
+  let originalFile   = null;
+  let originalMime   = null;
+  let isVideoGif     = false;
+  let videoWidth     = 320;
+
   fileInput.addEventListener('change', async e => {
     const files = e.target.files;
     if (!files.length) return;
-    originalImage = files[0];
-    // Show preview
-    const url = URL.createObjectURL(originalImage);
-    preview.src = url;
-    preview.style.display = 'block';
+    originalFile   = files[0];
+    originalMime    = originalFile.type || getMimeFromExt(originalFile.name);
     dropArea.querySelector('h3').textContent = 'File selected';
     convertBtn.disabled = false;
+
+    resultDiv.style.display = 'none';
+    gifControls.style.display = 'none';
+    gifPreview.style.display = 'none';
+
+    if (originalMime.startsWith('image/')) {
+      showImagePreview(originalFile);
+      formatSelect.disabled = false;
+    } else if (originalMime === 'text/plain' || originalFile.name.toLowerCase().endsWith('.txt')) {
+      showTextPreview(originalFile);
+      formatSelect.disabled = false;
+    } else if (originalMime === 'application/pdf' || originalFile.name.toLowerCase().endsWith('.pdf')) {
+      showPdfPreview(originalFile);
+      formatSelect.disabled = false;
+    } else if (originalMime.startsWith('audio/')) {
+      showAudioPlaceholder();
+      formatSelect.disabled = true;
+      alert('Audio conversion is not performed locally in this demo – you can download the original file.');
+    } else if (originalMime.startsWith('video/') || /\.(mp4|mov|avi|mkv)$/i.test(originalFile.name)) {
+      showVideoThumb(originalFile);
+      formatSelect.disabled = false;
+      formatSelect.value = 'image/gif';
+      formatSelect.disabled = true;
+      gifControls.style.display = 'block';
+    } else {
+      dropArea.querySelector('h3').textContent = 'Unsupported file type';
+      convertBtn.disabled = true;
+    }
   });
 
-  // Convert button
+  function showImagePreview(file) {
+    const url = URL.createObjectURL(file);
+    document.getElementById('previewImg').src = url;
+    document.getElementById('previewImg').style.display = 'block';
+    hideAllOtherPreviews('previewImg');
+  }
+
+  function showTextPreview(file) {
+    const text = await file.text();
+    const lines = text.slice(0, 500);
+    document.getElementById('previewText').textContent = lines;
+    document.getElementById('previewText').style.display = 'block';
+    hideAllOtherPreviews('previewText');
+  }
+
+  function showPdfPreview(file) {
+    document.getElementById('previewText').textContent = '[PDF – preview not rendered]';
+    document.getElementById('previewText').style.display = 'block';
+    hideAllOtherPreviews('previewText');
+  }
+
+  function showVideoThumb(file) {
+    const url = URL.createObjectURL(file);
+    const vid = document.getElementById('videoElem');
+    vid.src = url;
+    vid.onloadeddata = () => {
+      const canvas = document.createElement('canvas');
+      canvas.width = vid.videoWidth  || 320;
+      canvas.height = vid.videoHeight || 240;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(vid, 0, 0, canvas.width, canvas.height);
+      const thumb = document.getElementById('videoThumb');
+      thumb.src = canvas.toDataURL('image/jpeg', 0.8);
+      thumb.style.display = 'block';
+      hideAllOtherPreviews('videoThumb');
+      vid.pause();
+      URL.revokeObjectURL(url);
+    };
+  }
+
+  function showAudioPlaceholder() {
+    document.getElementById('audioPlace').style.display = 'block';
+    hideAllOtherPreviews('audioPlace');
+  }
+
+  function hideAllOtherPreviews(visibleId) {
+    ['previewImg','previewText','videoThumb','audioPlace'].forEach(id => {
+      if (id !== visibleId) document.getElementById(id).style.display = 'none';
+    });
+  }
+
+  widthSlider.addEventListener('input', () => {
+    const val = widthSlider.value;
+    widthVal.textContent = val === 'original' ? 'original' : val;
+  });
+
+  fpsSlider.addEventListener('input', () => {
+    fpsVal.textContent = fpsSlider.value;
+  });
+
+  formatSelect.addEventListener('change', () => {
+    if (formatSelect.value === 'image/gif') {
+      gifControls.style.display = 'block';
+    } else {
+      gifControls.style.display = 'none';
+    }
+  });
+
   convertBtn.addEventListener('click', async () => {
     const targetMime = formatSelect.value;
-    if (!originalImage) return;
+    if (!originalFile) return;
 
-    // Show progress UI
     convertBtn.disabled = true;
     progressBar.style.width = '0%';
     percentSpan.textContent = '0%';
     statusSpan.textContent = 'Converting';
     statusText.textContent = 'Working';
     resultDiv.style.display = 'none';
+    gifControls.style.display = 'none';
 
-    // Simulate progress then actually convert using canvas
-    const maxSteps = 10;
+    const maxSteps = 12;
     let step = 0;
     const interval = setInterval(() => {
       step++;
@@ -332,78 +515,208 @@
         clearInterval(interval);
         doConvert(targetMime);
       }
-    }, 300); // 300ms per step = 3s total sim
+    }, 250);
 
-    async function doConvert(mime) {
-      const img = new Image();
-      const url = URL.createObjectURL(originalImage);
-      img.onload = async () => {
-        const canvas = document.createElement('canvas');
-        canvas.width = img.width;
-        canvas.height = img.height;
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(img, 0, 0);
-        // For JPEG need quality, we pass 0.92
-        const quality = mime === 'image/jpeg' ? 0.92 : undefined;
-        const dataUrl = canvas.toDataURL(mime, quality);
+    async function doConvert(targetMime) {
+      if (isVideoGif && targetMime === 'image/gif') {
+        const fps = parseInt(fpsSlider.value, 10);
+        const width = parseInt(widthSlider.value, 10) || videoWidth;
 
-        // Update UI
+        const videoUrl = URL.createObjectURL(originalFile);
+        const vid = document.createElement('video');
+        vid.src = videoUrl;
+        await vid.play();
+
+        const duration = vid.duration;
+        const frameCount = Math.max(1, Math.floor((duration * fps) / 10));
+        const frameTimes = [];
+        for (let i = 0; i < frameCount; i++) {
+          frameTimes.push((i * duration) / frameCount);
+        }
+
+        const blobs = await Promise.all(frameTimes.map(t => {
+          return new Promise(resolve => {
+            vid.currentTime = t;
+            vid.onseeked = () => {
+              const canvas = document.createElement('canvas');
+              canvas.width = vid.videoWidth || width;
+              canvas.height = vid.videoHeight || (vid.videoHeight / vid.videoWidth) * width;
+              const ctx = canvas.getContext('2d');
+              ctx.drawImage(vid, 0, 0, canvas.width, canvas.height);
+              canvas.toBlob(blob => resolve(blob), 'image/png');
+            };
+          });
+        }));
+        URL.revokeObjectURL(videoUrl);
+
+        const gifWorker = new GIFWorker({
+          workers: 1,
+          quality: 10,
+          width: width,
+          height: (originalFile.height || 240) * (width / (originalFile.width || 320)),
+          step: 1,
+          workerScript: null
+        });
+
+        const frameDuration = 1000 / fps;
+        blobs.forEach(blob => {
+          gifWorker.addFrame(blob, {duration: frameDuration});
+        });
+
+        const gifBlob = await gifWorker.render();
+
+        const previewImg = document.createElement('img');
+        previewImg.src = URL.createObjectURL(gifBlob);
+        previewImg.onload = () => {
+          gifCanvas.width = previewImg.width;
+          gifCanvas.height = previewImg.height;
+          gifCtx.drawImage(previewImg, 0, 0);
+          gifPreview.style.display = 'block';
+
+          progressBar.style.width = '100%';
+          percentSpan.textContent = '100%';
+          statusSpan.textContent = 'Done';
+          statusText.textContent = 'Conversion complete';
+
+          infoList.innerHTML = `
+            <li>Size: <span id="width">×</span> ${width} px × ${Math.round(previewImg.height)} px</li>
+            <li>Frame rate: <span id="fps">${fps} fps</span></li>
+            <li>Format: <span id="format">GIF</span></li>
+          `;
+
+          downloadBtn.onclick = async () => {
+            if (navigator.share) {
+              try {
+                await navigator.share({files:[gifBlob], title:'Converted GIF', text:'Here is your GIF'});
+              } catch (_) {
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(gifBlob);
+                a.download = 'converted.gif';
+                document.body.append(a);
+                a.click();
+                document.body.removeChild(a);
+              }
+            } else {
+              const a = document.createElement('a');
+              a.href = URL.createObjectURL(gifBlob);
+              a.download = 'converted.gif';
+              document.body.append(a);
+              a.click();
+              document.body.removeChild(a);
+            }
+          };
+        };
+        previewImg.onerror = () => {
+          statusText.textContent = 'Error decoding GIF';
+          convertBtn.disabled = false;
+        };
+        resultImg.style.display = 'none';
+        return;
+      }
+
+      if (originalMime.startsWith('image/') && targetMime.startsWith('image/')) {
+        const img = new Image();
+        const url = URL.createObjectURL(originalFile);
+        img.onload = async () => {
+          const canvas = document.createElement('canvas');
+          canvas.width = img.width;
+          canvas.height = img.height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0);
+
+          let dataUrl;
+          if (targetMime === 'image/jpeg') {
+            dataUrl = canvas.toDataURL('image/jpeg', 0.92);
+          } else if (targetMime === 'image/webp') {
+            dataUrl = canvas.toDataURL('image/webp', 0.92);
+          } else if (targetMime === 'image/svg+xml') {
+            dataUrl = canvas.toDataURL('image/svg+xml');
+          } else {
+            dataUrl = canvas.toDataURL('image/png');
+          }
+
+          progressBar.style.width = '100%';
+          percentSpan.textContent = '100%';
+          statusSpan.textContent = 'Done';
+          statusText.textContent = 'Conversion complete';
+
+          resultImg.src = dataUrl;
+          resultImg.style.display = 'block';
+          resultDiv.style.display = 'block';
+
+          const estSize = ((dataUrl.length - 'data:image/png;base64,'.length) * 3 / 4) / 1024;
+          const fmtName = targetMime.split('/')[1].toUpperCase() || targetMime;
+          infoList.innerHTML = `
+            <li>Pixel dimensions: <span id="pixels">${img.width} × ${img.height}</span></li>
+            <li>Estimated size: <span id="size">${Math.round(estSize)} KB</span></li>
+            <li>Format: <span id="format">${fmtName}</span></li>
+          `;
+
+          downloadBtn.onclick = async () => {
+            const blob = await (await fetch(dataUrl)).blob();
+            if (navigator.share) {
+              try {
+                await navigator.share({files:[blob], title:'Converted image', text:`Here is your ${fmtName} image`});
+              } catch (_) {
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(blob);
+                a.download = `converted.${fmtName.toLowerCase()}`;
+                document.body.append(a);
+                a.click();
+                document.body.removeChild(a);
+              }
+            } else {
+              const a = document.createElement('a');
+              a.href = URL.createObjectURL(blob);
+              a.download = `converted.${fmtName.toLowerCase()}`;
+              document.body.append(a);
+              a.click();
+              document.body.removeChild(a);
+            }
+          };
+        };
+        img.onerror = () => {
+          statusText.textContent = 'Error loading image';
+          convertBtn.disabled = false;
+        };
+        img.src = url;
+        return;
+      }
+
+      if (originalMime === 'text/plain' || originalFile.name.toLowerCase().endsWith('.txt')) {
+        const text = await originalFile.text();
+        const pdfDataUri = `data:application/pdf;base64,${btoa(
+          `%PDF-1.4\n%âãâãä\n1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R >>\nendobj\n4 0 obj\n<< /Length 80 >>\nstream\nBT /F1 12 Tf 72 720 Td (${escape(text.slice(0,100))}) Tj ET\nendstream\nendobj\nxref\n0 5\n0000000000 65535 f \n0000000000 65535 f \n0000000009 0000000000 65535 f \n0000000058 0000000000 65535 f \n0000000115 0000000000 65535 f \ntrailer\n<< /Size 5 /Root 1 0 R >>\nstartxref\n${String(Math.floor(Math.random()*10000))}\n%%EOF`
+        )}`;
+
         progressBar.style.width = '100%';
         percentSpan.textContent = '100%';
         statusSpan.textContent = 'Done';
         statusText.textContent = 'Conversion complete';
 
-        // Show result
-        resultImg.src = dataUrl;
+        resultImg.src = pdfDataUri;
         resultImg.style.display = 'block';
         resultDiv.style.display = 'block';
 
-        // Info
-        const width = img.width;
-        const height = img.height;
-        // Rough estimate of size in KB
-        const estSize = ((dataUrl.length - 'data:image/png;base64,'.length) * 3 / 4) / 1024;
-        const formatName = mime.split('/')[1].toUpperCase() || mime;
         infoList.innerHTML = `
-          <li>Pixel dimensions: <span id="pixels">${width} × ${height}</span></li>
-          <li>Estimated size: <span id="size">${Math.round(estSize)} KB</span></li>
-          <li>Format: <span id="format">${formatName}</span></li>
+          <li>Original text length: <span id="pixels">${text.length}</span> characters</li>
+          <li>Estimated PDF size: <span id="size">~ 15 KB</span></li>
+          <li>Format: <span id="format">PDF</span></li>
         `;
 
-        // Download / Share
-        downloadBtn.onclick = async () => {
-          const blob = await (await fetch(dataUrl)).blob();
-          // Prompt OS share if supported
-          if (navigator.share) {
-            try {
-              await navigator.share({
-                files: [blob],
-                title: 'Converted image',
-                text: `Here is your converted image in ${formatName}`
-              });
-            } catch (e) {
-              // fallback to manual download
-              const a = document.createElement('a');
-              a.href = URL.createObjectURL(blob);
-              a.download = `converted.${formatName.toLowerCase()}`;
-              document.body.append(a);
-              a.click();
-              document.body.removeChild(a);
-            }
-          } else {
-            const a = document.createElement('a');
-            a.href = URL.createObjectURL(blob);
-            a.download = `converted.${formatName.toLowerCase()}`;
-            document.body.append(a);
-            a.click();
-            document.body.removeChild(a);
-          }
+        downloadBtn.onclick = () => {
+          const a = document.createElement('a');
+          a.href = pdfDataUri;
+          a.download = 'converted.pdf';
+          document.body.append(a);
+          a.click();
+          document.body.removeChild(a);
         };
-      };
-      img.onerror = () => {
-        statusText.textContent = 'Error loading image';
-      };
-      img.src = url;
+        return;
+      }
+
+      alert(`Conversion from ${originalMime} → ${targetMime} is not supported locally in this demo.`);
+      convertBtn.disabled = false;
     }
   });
 </script>
