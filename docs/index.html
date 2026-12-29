@@ -283,7 +283,7 @@
     <div class="drop-area" id="dropArea" onclick="document.getElementById('fileInput').click();">
       <span class="material-icons">cloud_upload</span>
       <h3>Drop your file here</h3>
-      <p>Supported: PNG, JPEG, WebP, SVG, TXT, PDF, DOCX, MP3/WAV/FLAC/M4A, MP4/MOV/AVI/MKV</p>
+      <p>Supported: PNG, JPEG, WebP, SVG, GIF, TXT, PDF, DOCX, MP3/WAV/FLAC/M4A, MP4/MOV/AVI/MKV</p>
     </div>
     <input type="file" id="fileInput" accept="
       image/*, 
@@ -308,6 +308,7 @@
       <option value="image/png">PNG</option>
       <option value="image/jpeg">JPEG (quality 0.92)</option>
       <option value="image/webp">WebP</option>
+      <option value="image/gif">GIF</option>
       <option value="image/svg+xml">SVG (vector)</option>
     </select>
 
@@ -387,6 +388,36 @@
   let isVideoGif     = false;
   let videoWidth     = 320;
 
+  // Helper: guess MIME from extension when File.type is empty
+  function getMimeFromExt(name) {
+    const ext = name.split('.').pop().toLowerCase();
+    const map = {
+      png: 'image/png',
+      jpg: 'image/jpeg',
+      jpeg: 'image/jpeg',
+      gif: 'image/gif',
+      webp: 'image/webp',
+      svg: 'image/svg+xml',
+      txt: 'text/plain',
+      pdf: 'application/pdf',
+      docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+      mp3: 'audio/mpeg',
+      wav: 'audio/wav',
+      flac: 'audio/flac',
+      m4a: 'audio/mp4',
+      mp4: 'video/mp4',
+      mov: 'video/quicktime',
+      avi: 'video/x-msvideo',
+      mkv: 'video/x-matroska'
+    };
+    return map[ext] || 'application/octet-stream';
+  }
+
+  // Helper: escape text for PDF
+  function escape(str) {
+    return str.replace(/\\/g, '\\\\').replace(/\\(/g, '\\(').replace(/\\)/g, '\\)');
+  }
+
   fileInput.addEventListener('change', async e => {
     const files = e.target.files;
     if (!files.length) return;
@@ -402,25 +433,30 @@
     if (originalMime.startsWith('image/')) {
       showImagePreview(originalFile);
       formatSelect.disabled = false;
+      isVideoGif = false;
     } else if (originalMime === 'text/plain' || originalFile.name.toLowerCase().endsWith('.txt')) {
       showTextPreview(originalFile);
       formatSelect.disabled = false;
+      isVideoGif = false;
     } else if (originalMime === 'application/pdf' || originalFile.name.toLowerCase().endsWith('.pdf')) {
       showPdfPreview(originalFile);
       formatSelect.disabled = false;
+      isVideoGif = false;
     } else if (originalMime.startsWith('audio/')) {
       showAudioPlaceholder();
       formatSelect.disabled = true;
+      isVideoGif = false;
       alert('Audio conversion is not performed locally in this demo – you can download the original file.');
     } else if (originalMime.startsWith('video/') || /\.(mp4|mov|avi|mkv)$/i.test(originalFile.name)) {
       showVideoThumb(originalFile);
       formatSelect.disabled = false;
       formatSelect.value = 'image/gif';
-      formatSelect.disabled = true;
+      isVideoGif = true;
       gifControls.style.display = 'block';
     } else {
       dropArea.querySelector('h3').textContent = 'Unsupported file type';
       convertBtn.disabled = true;
+      isVideoGif = false;
     }
   });
 
@@ -431,7 +467,7 @@
     hideAllOtherPreviews('previewImg');
   }
 
-  function showTextPreview(file) {
+  async function showTextPreview(file) {
     const text = await file.text();
     const lines = text.slice(0, 500);
     document.getElementById('previewText').textContent = lines;
@@ -520,7 +556,7 @@
     async function doConvert(targetMime) {
       if (isVideoGif && targetMime === 'image/gif') {
         const fps = parseInt(fpsSlider.value, 10);
-        const width = parseInt(widthSlider.value, 10) || videoWidth;
+        const width = parseInt(widthSlider.value, 10) || 320;
 
         const videoUrl = URL.createObjectURL(originalFile);
         const vid = document.createElement('video');
@@ -631,6 +667,9 @@
             dataUrl = canvas.toDataURL('image/webp', 0.92);
           } else if (targetMime === 'image/svg+xml') {
             dataUrl = canvas.toDataURL('image/svg+xml');
+          } else if (targetMime === 'image/gif') {
+            // For GIF output we just generate a single-frame GIF data URL
+            dataUrl = canvas.toDataURL('image/gif');
           } else {
             dataUrl = canvas.toDataURL('image/png');
           }
@@ -686,7 +725,7 @@
       if (originalMime === 'text/plain' || originalFile.name.toLowerCase().endsWith('.txt')) {
         const text = await originalFile.text();
         const pdfDataUri = `data:application/pdf;base64,${btoa(
-          `%PDF-1.4\n%âãâãä\n1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R >>\nendobj\n4 0 obj\n<< /Length 80 >>\nstream\nBT /F1 12 Tf 72 720 Td (${escape(text.slice(0,100))}) Tj ET\nendstream\nendobj\nxref\n0 5\n0000000000 65535 f \n0000000000 65535 f \n0000000009 0000000000 65535 f \n0000000058 0000000000 65535 f \n0000000115 0000000000 65535 f \ntrailer\n<< /Size 5 /Root 1 0 R >>\nstartxref\n${String(Math.floor(Math.random()*10000))}\n%%EOF`
+          `%PDF-1.4\\n%âãâãä\\n1 0 obj\\n<< /Type /Catalog /Pages 2 0 R >>\\nendobj\\n2 0 obj\\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\\nendobj\\n3 0 obj\\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R >>\\nendobj\\n4 0 obj\\n<< /Length 80 >>\\nstream\\nBT /F1 12 Tf 72 720 Td (${escape(text.slice(0,100))}) Tj ET\\nendstream\\nendobj\\nxref\\n0 5\\n0000000000 65535 f \\n0000000000 65535 f \\n0000000009 0000000000 65535 f \\n0000000058 0000000000 65535 f \\n0000000115 0000000000 65535 f \\ntrailer\\n<< /Size 5 /Root 1 0 R >>\\nstartxref\\n${String(Math.floor(Math.random()*10000))}\\n%%EOF`
         )}`;
 
         progressBar.style.width = '100%';
